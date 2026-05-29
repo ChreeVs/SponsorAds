@@ -1,0 +1,21 @@
+services:
+  - type: web
+    name: sponsorads
+    env: node
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    autoDeploy: true
+    envVars:
+      - key: NODE_VERSION
+        value: 20
+      - key: META_API_VERSION
+        value: v25.0
+      - key: META_LOGIN_SCOPES
+        value: ads_management,ads_read,business_management,pages_show_list,pages_read_engagement,instagram_basic
+      - key: META_APP_ID
+        sync: false
+      - key: META_APP_SECRET
+        sync: false
+      - key: META_LOGIN_REDIRECT_URI
+        sync: false

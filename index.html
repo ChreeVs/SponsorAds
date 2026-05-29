@@ -1,0 +1,265 @@
+<!doctype html>
+<html lang="it">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>SponsorAds</title>
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body>
+    <main class="app-shell">
+      <header class="app-header">
+        <div>
+          <p class="eyebrow">Meta ads workflow</p>
+          <h1>SponsorAds</h1>
+          <p>Account, post, lista, campagna. Meno passaggi, meno rumore.</p>
+        </div>
+        <div class="header-actions">
+          <button class="secondary-button" id="exportBtn" type="button">Esporta</button>
+          <button class="primary-button" id="createAdsBtn" type="button">Inserisci post</button>
+        </div>
+      </header>
+
+      <section class="auth-strip" id="authCard" aria-label="Accesso Facebook">
+        <div>
+          <span>Accesso Meta</span>
+          <strong id="authStatus">Controllo accesso...</strong>
+          <small id="authDetail">Il tool usa l'account Facebook autorizzato su questo PC.</small>
+        </div>
+        <div class="auth-actions">
+          <a class="primary-button" id="loginBtn" href="/auth/facebook">Accedi con Facebook</a>
+          <button class="secondary-button" id="logoutBtn" type="button">Esci</button>
+        </div>
+      </section>
+
+      <section class="setup-panel" id="setupPanel" hidden>
+        <div class="panel-heading">
+          <div>
+            <h2>Configura accesso Facebook</h2>
+            <p>Serve solo al primo avvio della copia locale. Dopo il salvataggio potrai usare il pulsante Accedi con Facebook.</p>
+          </div>
+        </div>
+        <div class="setup-grid">
+          <label class="search-row">
+            App ID Meta
+            <input id="setupAppId" type="text" inputmode="numeric" placeholder="Es. 1234567890123456" autocomplete="off">
+          </label>
+          <label class="search-row">
+            App Secret Meta
+            <input id="setupAppSecret" type="password" placeholder="App Secret" autocomplete="off">
+          </label>
+          <label class="search-row">
+            Login Configuration ID
+            <input id="setupLoginConfigId" type="text" placeholder="Opzionale, lascia vuoto in locale" autocomplete="off">
+          </label>
+          <button class="primary-button" id="saveSetupBtn" type="button">Salva configurazione</button>
+        </div>
+        <div class="setup-help">
+          <h3>Dove recuperare i codici</h3>
+          <ol>
+            <li>Apri <strong>developers.facebook.com</strong>, entra in <strong>Le mie app</strong> e seleziona la tua app Meta.</li>
+            <li>Per <strong>App ID Meta</strong>: vai nella Dashboard dell'app oppure in <strong>Impostazioni &gt; Di base</strong> e copia il valore <strong>ID app</strong>.</li>
+            <li>Per <strong>App Secret Meta</strong>: vai in <strong>Impostazioni &gt; Di base</strong>, premi <strong>Mostra</strong> vicino a <strong>Chiave segreta app</strong> e copiala.</li>
+            <li>Per <strong>Login Configuration ID</strong>: in locale puoi lasciarlo vuoto. Usalo solo se sai che la tua app Meta richiede una configurazione Login specifica.</li>
+            <li>Per testare in locale con app in sviluppo, aggiungi l'utente in <strong>Ruoli app</strong> come Tester, Developer o Admin e fai accettare l'invito.</li>
+          </ol>
+        </div>
+        <p class="setup-note" id="setupStatus">L'App Secret resta salvato solo nel file .env di questa cartella locale.</p>
+      </section>
+
+      <section class="summary-strip" aria-label="Riepilogo">
+        <div>
+          <span>Account pubblicitario</span>
+          <strong id="summaryAccount">Non selezionato</strong>
+        </div>
+        <div>
+          <span>Pagina / fonte post</span>
+          <strong id="summarySource">Non selezionata</strong>
+        </div>
+        <div>
+          <span>Lista</span>
+          <strong><span id="metricQueued">0</span> post</strong>
+        </div>
+        <div>
+          <span>Campagna</span>
+          <strong id="summaryCampaign">Non selezionata</strong>
+        </div>
+        <div>
+          <span>Gruppo</span>
+          <strong id="summaryAdset">Automatico</strong>
+        </div>
+      </section>
+
+      <div class="workflow">
+        <aside class="workflow-rail" aria-label="Percorso">
+          <span>1 Account</span>
+          <span>2 Post</span>
+          <span>3 Lista</span>
+          <span>4 Campagna</span>
+        </aside>
+
+        <section class="workspace">
+          <section class="panel account-panel">
+            <div class="panel-heading">
+              <div>
+                <h2>Scegli account pubblicitario</h2>
+                <p>Ogni Business Manager puo contenere piu account pubblicitari. Le pagine si scelgono dopo, nella sezione post.</p>
+              </div>
+              <button class="ghost-button" id="refreshTargetBtn" type="button">Ricarica</button>
+            </div>
+            <div class="account-tools">
+              <label class="search-row">
+                Cerca account pubblicitario
+                <input id="accountSearch" type="search" placeholder="Nome account, ID, business..." autocomplete="off">
+              </label>
+              <label class="toggle-row compact">
+                <input id="showArchivedAccounts" type="checkbox">
+                <span>Mostra archiviati</span>
+              </label>
+            </div>
+            <div class="account-list" id="accountList"></div>
+          </section>
+
+          <section class="panel posts-panel">
+            <div class="panel-heading">
+              <div>
+                <h2>Vedi i post</h2>
+                <p>Scegli Facebook o Instagram, poi inserisci i post nella lista.</p>
+              </div>
+              <div class="mini-stats">
+                <span><strong id="metricAvailable">0</strong> disponibili</span>
+                <span><strong id="metricSelected">0</strong> selezionati</span>
+              </div>
+            </div>
+
+            <div class="post-toolbar">
+              <label class="search-row compact-select">
+                Fonte
+                <select id="platformSelect">
+                  <option value="Facebook">Facebook</option>
+                  <option value="Instagram">Instagram</option>
+                </select>
+              </label>
+              <label class="search-row">
+                Cerca post
+                <input id="searchInput" type="search" placeholder="Nome, data, ID..." autocomplete="off">
+              </label>
+              <label class="toggle-row compact">
+                <input id="showArchivedSources" type="checkbox">
+                <span>Mostra fonti archiviate</span>
+              </label>
+              <button class="secondary-button" id="selectVisibleBtn" type="button">Seleziona visibili</button>
+              <button class="primary-button" id="queueSelectedBtn" type="button">Inserisci nella lista</button>
+            </div>
+
+            <div class="source-note" id="sourceNote"></div>
+            <div class="source-link-panel" id="sourceLinkPanel" hidden>
+              <label class="search-row">
+                Account pubblicitario collegato alla fonte
+                <select id="sourceAccountSelect"></select>
+              </label>
+              <button class="secondary-button" id="saveSourceLinkBtn" type="button">Collega fonte</button>
+              <button class="ghost-button" id="clearSourceLinkBtn" type="button">Rimuovi</button>
+              <span id="sourceLinkStatus"></span>
+            </div>
+            <div class="source-list" id="sourceList"></div>
+            <div class="post-library" id="postLibrary"></div>
+          </section>
+
+          <section class="panel queue-panel">
+            <div class="panel-heading">
+              <div>
+                <h2>Lista post</h2>
+                <p>Controlla cosa andrai a inserire nella campagna.</p>
+              </div>
+              <button class="ghost-button" id="clearQueueBtn" type="button">Svuota lista</button>
+            </div>
+            <div class="queue-list" id="queueList"></div>
+          </section>
+
+          <section class="panel destination-panel">
+            <div class="panel-heading">
+              <div>
+                <h2>Seleziona campagna</h2>
+                <p>Le preferite restano salvate per account e compaiono sempre in alto.</p>
+              </div>
+              <label class="toggle-row">
+                <input id="activeStatusCheckbox" type="checkbox">
+                <span>Inserisci attivi</span>
+              </label>
+            </div>
+
+            <div class="campaign-tools">
+              <label class="search-row">
+                Scegli campagna
+                <select id="campaignSelect"></select>
+              </label>
+              <button class="star-button campaign-favorite-button" id="campaignFavoriteBtn" type="button" aria-label="Preferita" aria-pressed="false">&#9733;</button>
+              <label class="search-row">
+                Cerca campagna
+                <input id="campaignSearch" type="search" placeholder="Nome campagna..." autocomplete="off">
+              </label>
+              <label class="search-row">
+                Nome inserzione
+                <input id="adNamePattern" type="text" value="ADV - {platform} - {post}" autocomplete="off">
+              </label>
+            </div>
+
+            <div class="campaign-list" id="campaignList"></div>
+
+            <div class="adset-area">
+              <div class="section-title">
+                <h3>Gruppo inserzioni</h3>
+                <p>Serve tecnicamente a Meta: scelgo il primo gruppo attivo, ma puoi cambiarlo.</p>
+              </div>
+              <div class="adset-list" id="adsetList"></div>
+            </div>
+
+            <div class="rule-area">
+              <div class="section-title">
+                <h3>Regola automatica</h3>
+                <p>Le regole sono caricate dall'account pubblicitario selezionato.</p>
+              </div>
+              <label class="search-row">
+                Cerca regola
+                <input id="ruleSearch" type="search" placeholder="Nome regola..." autocomplete="off">
+              </label>
+              <div class="rule-list" id="ruleList"></div>
+            </div>
+
+            <div class="final-actions">
+              <button class="secondary-button" id="renameQueueBtn" type="button">Aggiorna nomi lista</button>
+              <button class="primary-button" id="createAdsBtnBottom" type="button">Inserisci post</button>
+            </div>
+          </section>
+
+          <section class="panel result-panel" id="resultCard" hidden>
+            <div class="panel-heading">
+              <div>
+                <h2>Risultato</h2>
+                <p>Esito dell'inserimento su Meta.</p>
+              </div>
+            </div>
+            <div class="result-list" id="resultList"></div>
+          </section>
+        </section>
+      </div>
+    </main>
+
+    <dialog id="exportDialog">
+      <form method="dialog">
+        <div class="dialog-header">
+          <h2>Dati batch</h2>
+          <button class="icon-button" value="close" type="submit" aria-label="Chiudi">x</button>
+        </div>
+        <textarea id="exportOutput" rows="18" readonly></textarea>
+        <div class="dialog-actions">
+          <button class="secondary-button" id="copyExportBtn" type="button">Copia dati</button>
+          <button class="primary-button" value="close" type="submit">Fine</button>
+        </div>
+      </form>
+    </dialog>
+
+    <script src="app.js"></script>
+  </body>
+</html>

@@ -1,0 +1,74 @@
+SponsorAds - istruzioni rapide
+
+1. Installa Node.js 20 o superiore.
+2. Estrai lo zip in una cartella del PC.
+3. Apri la cartella estratta.
+4. Fai doppio click su "Avvia SponsorAds Facebook Login.bat".
+   Non copiare il file .bat da solo sul Desktop: deve restare nella stessa cartella di package.json.
+5. Il tool si apre su:
+   http://localhost:4173/
+6. Se e il primo avvio e manca la configurazione, inserisci App ID Meta e App Secret Meta, poi salva.
+   Il Login Configuration ID e opzionale: in locale lascialo vuoto, salvo casi specifici.
+7. Clicca "Accedi con Facebook" e autorizza le risorse Meta.
+
+Come recuperare i codici Meta
+
+App ID Meta:
+- Apri https://developers.facebook.com/
+- Vai su Le mie app.
+- Seleziona la tua app Meta.
+- Copia il valore ID app dalla Dashboard oppure da Impostazioni > Di base.
+
+App Secret Meta:
+- Apri la stessa app in Meta Developers.
+- Vai su Impostazioni > Di base.
+- Vicino a Chiave segreta app premi Mostra.
+- Copia il valore nel campo App Secret Meta del tool.
+
+Login Configuration ID:
+- Apri la stessa app in Meta Developers.
+- Vai su Facebook Login per le aziende > Configurazioni.
+- Apri una configurazione esistente oppure creane una nuova.
+- Copia l'ID configurazione.
+- Per il normale uso locale con localhost, lascia il campo vuoto nel tool.
+
+Uso con app Meta in modalita sviluppo
+
+- Il file .env dello zip puo gia contenere il META_APP_ID della app Meta.
+- Se mancano App ID o App Secret, il tool li chiede al primo avvio e li salva in locale.
+- La persona che usa il tool deve essere aggiunta nei Ruoli app Meta come Tester, Developer o Admin.
+- La persona deve accettare l'invito ricevuto da Meta.
+- Dopo il login, il tool mostra solo gli account pubblicitari collegati al profilo Meta della persona.
+- Se la persona non ha accesso ad account pubblicitari o Business Manager, non vedra risorse utilizzabili.
+
+Impostazioni Meta per uso locale
+
+- In Impostazioni > Di base > Domini app non inserire localhost.
+- In Piattaforme > Sito web usa:
+  http://localhost:4173/
+- In Facebook Login > Impostazioni lascia vuoti gli URI OAuth validi per localhost: Meta li consente automaticamente in modalita sviluppo.
+
+Attivare Instagram
+
+- L'account Instagram deve essere Professionale: Business o Creator, non personale.
+- L'account Instagram deve essere collegato a una Pagina Facebook.
+- L'utente che fa login deve avere accesso alla Pagina Facebook e all'account Instagram nel Business Manager.
+- Nella app Meta aggiungi/configura il prodotto Instagram.
+- Usa Instagram API con Facebook Login, non Instagram Login diretto.
+- In App Review / Permissions and Features abilita o richiedi il permesso:
+  instagram_basic
+- Dopo aver abilitato instagram_basic, riavvia il tool dal file .bat e rifai Accedi con Facebook.
+
+Uso per chiunque, senza aggiungere ruoli app
+
+- Non basta inviare lo zip.
+- La app Meta deve essere in modalita Live.
+- I permessi necessari devono essere approvati/abilitati da Meta.
+- Per una distribuzione pubblica e consigliato usare un dominio reale HTTPS invece di localhost.
+- La versione online deve essere pubblicata su un hosting Node, per esempio Render.
+- Su Render imposta META_APP_ID, META_APP_SECRET e META_LOGIN_REDIRECT_URI nelle Environment Variables.
+- Esempio redirect online:
+  https://NOME-SERVIZIO.onrender.com/auth/callback
+- In Meta Developers usa lo stesso dominio HTTPS in Domini app, URL sito web e URI OAuth valido.
+
+Non condividere mai file .env, token Meta, app secret o file .meta-auth.json.
